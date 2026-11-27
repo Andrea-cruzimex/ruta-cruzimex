@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruta Cruzimex</title>
+<meta name="theme-color" content="#1B2A33">
+<meta name="description" content="Registro de ruta y panel de seguimiento – Cruzimex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ruta Cruzimex">
+<style>
+:root{--bg:#F5F3EE;--card:#FFFFFF;--ink:#1B2A33;--mut:#5B6872;--line:#DDD8CE;--acc:#C2410C;--soft:#FDEBE2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.scr{display:none;min-height:100vh}
+.scr.on{display:block}
+header{background:var(--ink);color:#F5F3EE;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header small{display:block;opacity:.75;font-size:13px}
+header b{font-size:19px;display:block}
+.hbtn{border:1px solid #3d5160;background:none;color:#F5F3EE;border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px;cursor:pointer;white-space:nowrap}
+main{padding:14px;max-width:560px;margin:0 auto;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+main.wide{max-width:1100px}
+/* ingreso */
+.hero{background:var(--ink);color:#F5F3EE;padding:calc(48px + env(safe-area-inset-top)) 24px 36px;text-align:center}
+.hero img{width:84px;height:84px;border-radius:20px}
+.hero h1{font-size:28px;margin:14px 0 4px}
+.hero p{margin:0;opacity:.8}
+.big{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:14px;padding:18px;min-height:62px;margin-bottom:10px;font-weight:600;font-size:17px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.big small{font-weight:400;font-size:13px;color:var(--mut)}
+.big.pri{background:var(--acc);color:#fff}.big.pri small{color:#fde7dc}
+.big:disabled{opacity:.4}
+.grp{font-size:13px;color:var(--mut);font-weight:600;margin:18px 4px 8px}
+.hint{font-size:14px;color:var(--mut);background:var(--card);border-radius:12px;padding:12px 14px;margin-top:14px}
+.status{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.status b{display:block;font-size:18px;margin-bottom:2px}
+.status span{color:var(--mut);font-size:14px}
+h2{font-size:15px;margin:18px 0 6px;color:var(--mut);font-weight:600}
+.log{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px}
+.log li{display:flex;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:15px}
+.log li:first-child{border-top:0}
+.log time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pend{color:var(--acc);font-size:12px;font-weight:600;white-space:nowrap}
+.empty{padding:14px;color:var(--mut);font-size:14px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+/* hojas */
+.sheet{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+.sheet.on{display:flex}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheet .top b{font-size:18px}
+.sheet .in{padding:14px 16px;overflow:auto;flex:1;max-width:560px;width:100%;margin:0 auto}
+.x{border:0;background:none;font-weight:600;font-size:16px;color:var(--acc);min-height:44px;padding:0 6px;cursor:pointer}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;font:16px system-ui,-apple-system,Roboto,Arial,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.list{max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;min-height:48px;font-size:15px;color:var(--ink);cursor:pointer}
+.list button small{display:block;color:var(--mut);font-size:12px}
+.list button.sel{background:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:12px;padding:13px 15px;font-size:15px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:9;max-width:540px;margin:0 auto}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.err{color:#B42318;font-size:14px;margin-top:8px;min-height:20px}
+/* panel */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.tools label{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.tools > div{flex:1 1 160px}
+.tools button{flex:0 0 auto;min-height:46px;border:0;border-radius:10px;background:var(--ink);color:#fff;padding:0 16px;font-size:15px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{font-size:24px;font-variant-numeric:tabular-nums}
+.vcard{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.vhead{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.vhead small{display:block;color:var(--mut);font-size:13px}
+.flag{color:var(--acc);font-weight:600}
+.vnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.vnums small{display:block;color:var(--mut);font-size:12px}
+.vnums b{font-variant-numeric:tabular-nums}
+.vdet{list-style:none;margin:0;padding:0}
+.vdet li{display:flex;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+.vdet li:first-child{border-top:0}
+.vdet time{color:var(--mut);font-variant-numeric:tabular-nums}
+.vdet a{color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+details summary{cursor:pointer;padding:10px 14px;font-size:14px;color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- 1. Ingreso -->
+<section class="scr" id="sInicio">
+  <div class="hero"><img src="icon-192.png" alt=""><h1>Ruta Cruzimex</h1><p>Mayoristas y Provincia</p></div>
+  <main>
+    <button class="big pri" id="goVend">Soy vendedor <small>registrar mi ruta</small></button>
+    <button class="big" id="goSup">Soy supervisor <small>ver el panel</small></button>
+    <button class="big" id="btnInstalar" hidden>Instalar la app <small>ícono en tu celular</small></button>
+    <p class="hint" id="hintIos" hidden>Para instalarla en iPhone: toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>
+    <p class="note" id="estadoInicio"></p>
+  </main>
+</section>
+
+<!-- 2. Elegir vendedor -->
+<section class="scr" id="sVend">
+  <header><div><small>Ruta Cruzimex</small><b>¿Quién eres?</b></div><button class="hbtn" data-ir="sInicio">Volver</button></header>
+  <main><div id="listaVend"><p class="empty">Cargando…</p></div></main>
+</section>
+
+<!-- 3. Elegir supervisor -->
+<section class="scr" id="sSup">
+  <header><div><small>Ruta Cruzimex</small><b>Ingreso de supervisor</b></div><button class="hbtn" data-ir="sInicio">Volver</button></header>
+  <main>
+    <label for="supSel">Nombre</label><select id="supSel"></select>
+    <label for="supClave">Clave</label><input id="supClave" type="password" autocomplete="current-password">
+    <p class="err" id="supErr"></p>
+    <button class="big pri" id="supEntrar">Entrar al panel</button>
+  </main>
+</section>
+
+<!-- 4. App del vendedor -->
+<section class="scr" id="sApp">
+  <header><div><small id="appZona">Ruta Cruzimex</small><b id="appNom">…</b></div><button class="hbtn" id="salirV">Cambiar usuario</button></header>
+  <main>
+    <div class="status" id="st"><b>Cargando…</b></div>
+    <button class="big pri" id="bIni">Iniciar jornada <small>hora y ubicación</small></button>
+    <button class="big" id="bVis">Registrar visita <small>cliente y resultado</small></button>
+    <button class="big" id="bNue">Cliente nuevo <small>nombre y ubicación</small></button>
+    <button class="big" id="bFin">Finalizar jornada <small>cierre del día</small></button>
+    <h2>Hoy</h2>
+    <ul class="log" id="log"></ul>
+    <p class="note" id="cola"></p>
+  </main>
+</section>
+
+<!-- 5. Panel del supervisor -->
+<section class="scr" id="sPanel">
+  <header><div><small id="panSup">Panel</small><b>Seguimiento de ruta</b></div><button class="hbtn" id="salirS">Salir</button></header>
+  <main class="wide">
+    <div class="tools">
+      <div><label for="pFecha">Día</label><select id="pFecha"></select></div>
+      <div><label for="pCanal">Canal</label><select id="pCanal"><option value="">Todos</option><option>Mayoristas</option><option>Provincia</option></select></div>
+      <button id="pAct" type="button">Actualizar</button>
+    </div>
+    <p class="mut" id="pEstado"></p>
+    <div class="kpis" id="pKpis"></div>
+    <div id="pVend"></div>
+    <p class="mut">En naranja: sin inicio de jornada, o inicio después de las 10:00 en mayoristas de mercado.</p>
+  </main>
+</section>
+
+<!-- Hojas -->
+<div class="sheet" id="shPin">
+  <div class="top"><b id="pinNom">PIN</b><button class="x" data-close>Cancelar</button></div>
+  <div class="in"><label for="pinIn">Escribe tu PIN de 4 dígitos</label><input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p class="err" id="pinErr"></p><button class="big pri" id="pinOk">Entrar</button></div>
+</div>
+<div class="sheet" id="shV">
+  <div class="top"><b>Nueva visita</b><button class="x" data-close>Cancelar</button></div>
+  <div class="in">
+    <label for="q">Cliente</label>
+    <input id="q" placeholder="Buscar por nombre, código o ruta" autocomplete="off">
+    <div class="list" id="cl"></div>
+    <label>Resultado</label>
+    <div class="seg" id="res"><button class="chip on" data-r="Venta">Hubo venta</button><button class="chip" data-r="Sin venta">No hubo venta</button></div>
+    <div id="fMonto"><label for="mt">Monto aproximado (Bs)</label><input id="mt" type="number" inputmode="decimal" min="0" placeholder="Ej. 850"></div>
+    <div id="fMot" hidden><label>Motivo</label><div class="chips" id="mot"></div></div>
+    <label for="nv">Nota (opcional)</label>
+    <textarea id="nv" placeholder="Ej. pidió promo de ron, volver el viernes"></textarea>
+    <p class="note">La hora y la ubicación se guardan solas.</p>
+    <button class="big pri" id="sv">Guardar visita</button>
+  </div>
+</div>
+<div class="sheet" id="shN">
+  <div class="top"><b>Cliente nuevo</b><button class="x" data-close>Cancelar</button></div>
+  <div class="in">
+    <label for="nn">Nombre del cliente o negocio</label>
+    <input id="nn" placeholder="Ej. Licorería Doña Rosa">
+    <label for="nt">Teléfono (opcional)</label>
+    <input id="nt" type="tel" inputmode="tel" placeholder="Ej. 70012345">
+    <label for="nd">Tipo de negocio y referencia</label>
+    <textarea id="nd" placeholder="Ej. puesto 45, pasillo de licores; tienda frente a la plaza"></textarea>
+    <p class="note">Regístralo estando en el lugar: se guarda su ubicación.</p>
+    <button class="big pri" id="svN">Guardar cliente nuevo</button>
+  </div>
+</div>
+<div class="toast" id="to"></div>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzV7K1QYARFEMEgxHzs4ibjH3F5-I02JIhAV4z52YrQDS4w1EhmBIudxZlAWilYOvc2aQ/exec';
+const MOTIVOS = ['Tenía stock','Cerrado / no estaba','Sin dinero','Precio','Pidió otro producto','Le compra a otro'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => (n < 10 ? '0' : '') + n;
+const ahora = () => { const d = new Date(); return { fecha: d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), hora: pad(d.getHours())+':'+pad(d.getMinutes()) }; };
+const bs = n => 'Bs ' + Math.round(Number(n)||0).toLocaleString('es-BO');
+const mins = h => { if (!h) return null; const p = String(h).split(':'); return (+p[0])*60 + (+p[1]); };
+const diasDesde = f => f ? Math.max(0, Math.round((new Date() - new Date(f + 'T12:00:00')) / 864e5)) : null;
+const mem = {};
+const get = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } };
+const put = (k, v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const del = k => { delete mem[k]; try { localStorage.removeItem(k); } catch(e){} };
+function toast(t){ const e = $('to'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove('on'), 2800); }
+function ir(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); }
+function abrir(id){ $(id).classList.add('on'); }
+function cerrar(){ document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = cerrar);
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+
+async function apiGet(params){
+  const r = await fetch(API + '?' + new URLSearchParams(params), { redirect: 'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function apiPost(body){
+  const r = await fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ---------- Instalación ---------- */
+let promptInst = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; $('btnInstalar').hidden = false; });
+$('btnInstalar').onclick = async () => { if (!promptInst) return; promptInst.prompt(); await promptInst.userChoice; promptInst = null; $('btnInstalar').hidden = true; };
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('hintIos').hidden = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Usuarios ---------- */
+let USU = get('usuarios');
+async function cargarUsuarios(){
+  try { USU = await apiGet({ api: 'usuarios' }); put('usuarios', USU); $('estadoInicio').textContent = ''; }
+  catch(e){ if (!USU) $('estadoInicio').textContent = 'Sin conexión. Abre la app con internet la primera vez.'; }
+  pintarUsuarios();
+}
+function pintarUsuarios(){
+  if (!USU) return;
+  const canales = [...new Set(USU.vendedores.map(v => v.canal))];
+  $('listaVend').innerHTML = canales.map(c => '<p class="grp">' + esc(c) + '</p>' + USU.vendedores.filter(v => v.canal === c).map(v =>
+    '<button class="big" data-v="' + esc(v.id) + '">' + esc(v.nombre) + ' <small>' + esc(v.zona) + '</small></button>').join('')).join('');
+  $('supSel').innerHTML = USU.supervisores.map(s => '<option value="' + esc(s.id) + '">' + esc(s.nombre) + '</option>').join('');
+}
+$('goVend').onclick = () => { ir('sVend'); pintarUsuarios(); };
+$('goSup').onclick = () => { ir('sSup'); pintarUsuarios(); $('supErr').textContent = ''; };
+let vElegido = null;
+$('listaVend').onclick = e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  vElegido = USU.vendedores.find(v => v.id === b.dataset.v);
+  if (vElegido.conPin){ $('pinNom').textContent = vElegido.nombre; $('pinIn').value = ''; $('pinErr').textContent = ''; abrir('shPin'); setTimeout(() => $('pinIn').focus(), 50); }
+  else entrarVendedor(vElegido.id, '');
+};
+$('pinOk').onclick = () => entrarVendedor(vElegido.id, $('pinIn').value.trim());
+
+/* ---------- App del vendedor ---------- */
+let S = null, D = null, selCli = null, res = 'Venta', mot = '', enviando = false;
+const KEYC = () => 'cola_' + S.id;
+const cola = () => get(KEYC()) || [];
+const setCola = c => put(KEYC(), c);
+
+async function entrarVendedor(id, pin){
+  $('pinErr').textContent = '';
+  try {
+    const d = await apiGet({ api: 'datos', id: id, pin: pin });
+    if (d.error){ if (d.pin){ $('pinErr').textContent = 'PIN incorrecto.'; return; } toast(d.error); return; }
+    d.dia = ahora().fecha; S = { tipo: 'v', id: id, pin: pin }; put('sesion', S); put('datos_' + id, d); D = d;
+    cerrar(); abrirApp();
+  } catch(e){
+    const c = get('datos_' + id);
+    if (c){ S = { tipo: 'v', id: id, pin: pin }; put('sesion', S); D = c; D.hoy = []; cerrar(); abrirApp(); toast('Sin conexión: usando tus datos guardados'); }
+    else { $('pinErr').textContent = 'Sin conexión. Intenta de nuevo con señal.'; toast('Sin conexión. Intenta de nuevo con señal.'); }
+  }
+}
+function abrirApp(){
+  if (D.dia !== ahora().fecha){ D.hoy = []; D.dia = ahora().fecha; }
+  $('appNom').textContent = D.vendedor.nombre;
+  $('appZona').textContent = D.vendedor.canal + ' · ' + D.vendedor.zona;
+  ir('sApp'); render(); enviar();
+}
+async function refrescarApp(){
+  try { const d = await apiGet({ api: 'datos', id: S.id, pin: S.pin }); if (!d.error){ d.dia = ahora().fecha; D = d; put('datos_' + S.id, d); render(); } } catch(e){}
+}
+$('salirV').onclick = () => {
+  if (cola().length && !confirmar('Tienes registros sin enviar. Se enviarán cuando vuelvas a entrar con tu nombre. ¿Cambiar de usuario?')) return;
+  del('sesion'); S = null; D = null; ir('sInicio');
+};
+function confirmar(t){ try { return window.confirm(t); } catch(e){ return true; } }
+
+function gps(){
+  return new Promise(ok => {
+    if (!navigator.geolocation) return ok(null);
+    let listo = false;
+    const t = setTimeout(() => { if (!listo){ listo = true; ok(null); } }, 12000);
+    navigator.geolocation.getCurrentPosition(p => { if (listo) return; listo = true; clearTimeout(t);
+      ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), precision: p.coords.accuracy }); },
+      () => { if (!listo){ listo = true; clearTimeout(t); ok(null); } }, { enableHighAccuracy: true, timeout: 11000, maximumAge: 60000 });
+  });
+}
+async function registrar(base, msg){
+  const t = ahora();
+  toast('Guardando…');
+  const pos = await gps();
+  const r = Object.assign({ id: S.id + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7), fecha: t.fecha, hora: t.hora, sinSenal: !navigator.onLine }, base, pos || {});
+  if (!pos) r.nota = (r.nota ? r.nota + ' · ' : '') + 'sin GPS';
+  const c = cola(); c.push(r); setCola(c);
+  render(); toast(msg + ' ' + t.hora + (pos ? ' · ubicación guardada' : ' · sin ubicación'));
+  enviar();
+}
+async function enviar(){
+  if (!S || S.tipo !== 'v') return;
+  const c = cola();
+  if (!c.length || enviando){ pintaCola(); return; }
+  enviando = true; pintaCola();
+  try {
+    const r = await apiPost({ accion: 'guardar', vendedor: S.id, pin: S.pin, registros: c });
+    if (r.error) throw new Error(r.error);
+    const ok = new Set(r.guardados || []);
+    const env = cola().filter(x => ok.has(x.id));
+    setCola(cola().filter(x => !ok.has(x.id)));
+    const hoy = ahora().fecha;
+    D.hoy = D.hoy.concat(env.filter(x => x.fecha === hoy).map(x => ({ id: x.id, hora: x.hora, tipo: x.tipo, cliente: x.cliente, resultado: x.resultado, monto: x.monto, motivo: x.motivo })));
+    put('datos_' + S.id, D);
+  } catch(e){
+    setCola(cola().map(x => Object.assign(x, { sinSenal: true })));
+  }
+  enviando = false; render();
+}
+function pintaCola(){
+  const n = cola().length;
+  $('cola').textContent = n ? (enviando ? 'Enviando ' + n + ' registro(s)…' : n + ' registro(s) guardados en el celular. Se enviarán solos cuando haya señal.') : '';
+}
+function render(){
+  if (!D || !S) return;
+  const hoy = ahora().fecha;
+  const vistos = new Set(D.hoy.map(x => x.id));
+  const pend = cola().filter(x => x.fecha === hoy && !vistos.has(x.id));
+  const todos = D.hoy.map(x => Object.assign({ p: false }, x)).concat(pend.map(x => Object.assign({ p: true }, x)));
+  todos.sort((a, b) => a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0);
+  const ini = todos.find(x => x.tipo === 'Inicio de jornada');
+  const marcas = todos.filter(x => x.tipo === 'Inicio de jornada' || x.tipo === 'Fin de jornada');
+  const ult = marcas[marcas.length - 1];
+  const fin = ult && ult.tipo === 'Fin de jornada' ? ult : null;
+  const vis = todos.filter(x => x.tipo === 'Visita'), ven = vis.filter(x => x.resultado === 'Venta');
+  const monto = ven.reduce((a, x) => a + (Number(x.monto) || 0), 0);
+  const nue = todos.filter(x => x.tipo === 'Cliente nuevo').length;
+  $('st').innerHTML = !ini ? '<b>Jornada no iniciada</b><span>Toca «Iniciar jornada» al empezar tu día.</span>'
+    : '<b>' + (fin ? 'Jornada cerrada · ' + esc(ini.hora) + ' a ' + esc(fin.hora) : 'En jornada desde las ' + esc(ini.hora)) + '</b><span>' + vis.length + ' visitas · ' + ven.length + ' con venta · ' + bs(monto) + (nue ? ' · ' + nue + ' cliente(s) nuevo(s)' : '') + '</span>';
+  const abierta = !!ini && !fin;
+  $('bIni').disabled = abierta; $('bIni').classList.toggle('pri', !abierta);
+  $('bIni').firstChild.nodeValue = fin ? 'Reabrir jornada ' : 'Iniciar jornada ';
+  ['bVis','bNue','bFin'].forEach(b => $(b).disabled = !abierta);
+  $('bVis').classList.toggle('pri', abierta);
+  $('log').innerHTML = todos.length ? todos.slice().reverse().map(x => {
+    const txt = x.tipo === 'Visita' ? esc(x.cliente) + ' · ' + (x.resultado === 'Venta' ? bs(x.monto) : esc(x.motivo || 'sin venta')) : x.tipo === 'Cliente nuevo' ? 'Cliente nuevo: ' + esc(x.cliente) : esc(x.tipo);
+    return '<li><time>' + esc(x.hora) + '</time><span style="flex:1">' + txt + '</span>' + (x.p ? '<span class="pend">por enviar</span>' : '') + '</li>';
+  }).join('') : '<li class="empty">Todavía no hay registros hoy.</li>';
+  pintaCola();
+}
+function listaClientes(){
+  const q = $('q').value.trim().toLowerCase();
+  const l = D.clientes.filter(c => !q || (c.nombre + ' ' + c.codigo + ' ' + c.ruta).toLowerCase().includes(q)).slice(0, 60);
+  $('cl').innerHTML = l.map(c => {
+    const d = diasDesde(c.ultima);
+    const sub = c.ruta + ' · ' + (d == null ? 'sin compras en 2026' : 'última compra hace ' + d + ' día' + (d === 1 ? '' : 's'));
+    return '<button data-c="' + esc(c.codigo) + '" class="' + (selCli && selCli.codigo === c.codigo ? 'sel' : '') + '">' + esc(c.nombre) + '<small>' + esc(sub) + '</small></button>';
+  }).join('') || '<p class="empty">Sin resultados. Si es un cliente nuevo, regístralo con «Cliente nuevo».</p>';
+}
+function setRes(r){ res = r; document.querySelectorAll('#res .chip').forEach(c => c.classList.toggle('on', c.dataset.r === r)); $('fMonto').hidden = r !== 'Venta'; $('fMot').hidden = r === 'Venta'; }
+$('mot').innerHTML = MOTIVOS.map(m => '<button class="chip" data-m="' + esc(m) + '">' + esc(m) + '</button>').join('');
+$('mot').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mot = b.dataset.m; document.querySelectorAll('#mot .chip').forEach(c => c.classList.toggle('on', c === b)); };
+$('res').onclick = e => { const b = e.target.closest('[data-r]'); if (b) setRes(b.dataset.r); };
+$('q').oninput = listaClientes;
+$('cl').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; selCli = D.clientes.find(c => c.codigo === b.dataset.c); listaClientes(); };
+$('bIni').onclick = () => registrar({ tipo: 'Inicio de jornada' }, 'Jornada iniciada');
+$('bFin').onclick = () => registrar({ tipo: 'Fin de jornada' }, 'Jornada cerrada');
+$('bVis').onclick = () => { selCli = null; mot = ''; $('q').value = ''; $('mt').value = ''; $('nv').value = ''; setRes('Venta'); document.querySelectorAll('#mot .chip').forEach(c => c.classList.remove('on')); listaClientes(); abrir('shV'); };
+$('bNue').onclick = () => { $('nn').value = ''; $('nt').value = ''; $('nd').value = ''; abrir('shN'); };
+$('sv').onclick = () => {
+  if (!selCli) return toast('Elige un cliente de la lista');
+  const m = parseFloat($('mt').value);
+  if (res === 'Venta' && !(m > 0)) return toast('Escribe el monto aproximado de la venta');
+  if (res !== 'Venta' && !mot) return toast('Elige el motivo');
+  cerrar();
+  registrar({ tipo: 'Visita', codigo: selCli.codigo, cliente: selCli.nombre, resultado: res, monto: res === 'Venta' ? m : '', motivo: res === 'Venta' ? '' : mot, nota: $('nv').value.trim() }, 'Visita guardada');
+};
+$('svN').onclick = () => {
+  const n = $('nn').value.trim();
+  if (n.length < 3) return toast('Escribe el nombre del cliente');
+  const nota = [$('nt').value.trim() ? 'Tel. ' + $('nt').value.trim() : '', $('nd').value.trim()].filter(Boolean).join(' · ');
+  cerrar();
+  registrar({ tipo: 'Cliente nuevo', codigo: 'NUEVO', cliente: n, nota: nota }, 'Cliente nuevo guardado');
+};
+window.addEventListener('online', enviar);
+setInterval(enviar, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && S.tipo === 'v'){ enviar(); refrescarApp(); } });
+
+/* ---------- Panel del supervisor ---------- */
+let P = null, pFecha = '';
+$('supEntrar').onclick = async () => {
+  const id = $('supSel').value, clave = $('supClave').value;
+  $('supErr').textContent = '';
+  if (!clave) return $('supErr').textContent = 'Escribe tu clave.';
+  try {
+    const r = await apiGet({ api: 'panel', sup: id, clave: clave, fecha: '' });
+    if (r.error) return $('supErr').textContent = r.error;
+    S = { tipo: 's', id: id, clave: clave }; put('sesion', S); $('supClave').value = '';
+    P = r; ir('sPanel'); pintarPanel();
+  } catch(e){ $('supErr').textContent = 'Sin conexión. Intenta de nuevo.'; }
+};
+async function cargarPanel(){
+  $('pEstado').textContent = 'Cargando…';
+  try {
+    const r = await apiGet({ api: 'panel', sup: S.id, clave: S.clave, fecha: pFecha });
+    if (r.error){ if (r.clave){ del('sesion'); ir('sSup'); $('supErr').textContent = r.error; } else $('pEstado').textContent = r.error; return; }
+    P = r; pintarPanel();
+  } catch(e){ $('pEstado').textContent = 'Sin conexión. Toca «Actualizar» cuando tengas señal.'; }
+}
+function pintarPanel(){
+  pFecha = P.fecha;
+  $('panSup').textContent = P.supervisor.nombre + ' · ' + (P.supervisor.canal === 'Todos' ? 'Mayoristas y Provincia' : P.supervisor.canal);
+  $('pCanal').parentNode.hidden = P.supervisor.canal !== 'Todos';
+  const fs = P.fechas.includes(P.fecha) ? P.fechas : [P.fecha].concat(P.fechas);
+  $('pFecha').innerHTML = fs.map(x => '<option value="' + esc(x) + '"' + (x === P.fecha ? ' selected' : '') + '>' + esc(x.split('-').reverse().join('/')) + '</option>').join('');
+  $('pEstado').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+  const canal = $('pCanal').value;
+  const vs = P.vendedores.filter(v => !canal || v.canal === canal);
+  const con = vs.filter(v => v.inicio).length;
+  const tot = (k) => vs.reduce((a, v) => a + (Number(v[k]) || 0), 0);
+  $('pKpis').innerHTML = [['Iniciaron jornada', con + ' de ' + vs.length], ['Visitas', tot('visitas')], ['Con venta', tot('conVenta')], ['Monto registrado', bs(tot('monto'))], ['Clientes nuevos', tot('nuevos')]]
+    .map(k => '<div class="kpi"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>').join('');
+  $('pVend').innerHTML = vs.map(v => {
+    const h = v.inicio && v.fin ? ((mins(v.fin) - mins(v.inicio)) / 60).toFixed(1).replace('.', ',') + ' h' : '–';
+    const tarde = !v.inicio || (v.canal === 'Mayoristas' && v.zona.indexOf('Licor') < 0 && mins(v.inicio) > 600);
+    const det = v.detalle.map(x => {
+      const txt = x.tipo === 'Visita' ? esc(x.cliente) + ' · ' + (x.resultado === 'Venta' ? bs(x.monto) : esc(x.motivo || 'sin venta')) : x.tipo === 'Cliente nuevo' ? 'Cliente nuevo: ' + esc(x.cliente) : esc(x.tipo);
+      const mapa = x.lat !== '' && x.lng !== '' ? ' · <a href="https://www.google.com/maps?q=' + encodeURIComponent(x.lat + ',' + x.lng) + '" target="_blank" rel="noopener">mapa</a>' : ' · <span class="mut">sin ubicación</span>';
+      return '<li><time>' + esc(x.hora) + '</time><span>' + txt + (x.nota ? ' <span class="mut">· ' + esc(x.nota) + '</span>' : '') + mapa + (x.sinSenal === 'SI' ? ' <span class="mut">· enviado sin señal</span>' : '') + '</span></li>';
+    }).join('');
+    return '<div class="vcard"><div class="vhead"><div><b>' + esc(v.nombre) + '</b><small>' + esc(v.canal) + ' · ' + esc(v.zona) + '</small></div><div style="text-align:right"><span class="' + (tarde ? 'flag' : '') + '">' + (v.inicio ? esc(v.inicio) + ' – ' + (v.fin ? esc(v.fin) : 'en curso') : 'Sin inicio') + '</span><small>' + h + '</small></div></div>'
+      + '<div class="vnums"><div><b>' + v.visitas + '</b><small>visitas</small></div><div><b>' + v.conVenta + '</b><small>con venta</small></div><div><b>' + bs(v.monto) + '</b><small>monto</small></div><div><b>' + v.nuevos + '</b><small>nuevos</small></div></div>'
+      + (det ? '<details><summary>Ver detalle (' + v.detalle.length + ')</summary><ul class="vdet">' + det + '</ul></details>' : '') + '</div>';
+  }).join('') || '<p class="empty">No hay vendedores en este canal.</p>';
+}
+$('pFecha').onchange = function(){ pFecha = this.value; cargarPanel(); };
+$('pCanal').onchange = pintarPanel;
+$('pAct').onclick = cargarPanel;
+$('salirS').onclick = () => { del('sesion'); S = null; ir('sInicio'); };
+setInterval(() => { if (S && S.tipo === 's' && !document.hidden) cargarPanel(); }, 120000);
+
+/* ---------- Arranque ---------- */
+const ses = get('sesion');
+pintarUsuarios();
+if (ses && ses.tipo === 'v' && get('datos_' + ses.id)){ S = ses; D = get('datos_' + ses.id); abrirApp(); refrescarApp(); }
+else if (ses && ses.tipo === 's'){ S = ses; ir('sPanel'); cargarPanel(); }
+else ir('sInicio');
+cargarUsuarios();
+}
+</script>
+</body>
+</html>
